@@ -62,7 +62,7 @@
 <div class="overlay" id="ov-devauth"><div class="sheet"><h3>设备授权登录</h3><div class="fld"><label>请输入手表上显示的 6 位码</label><input id="devauth-input" placeholder="例如：123456" inputmode="numeric"></div><button class="btn primary block" onclick="doDeviceAuth()">确认授权给手表</button><div class="tip" id="devauth-tip" style="color:#2e7d32"></div><div style="text-align:center;margin-top:16px"><button class="btn block" onclick="closePanel('ov-devauth')">取消</button></div></div></div>
 <div class="lightbox" id="lightbox">
 <div class="lbbar"><span id="lbcount"></span><span><button class="lbbtn" id="lbdownload">下载</button><button class="lbbtn" id="lbreport">举报</button><button class="lbbtn" id="lbdel">删除</button><button class="lbbtn" id="lbclose">关闭</button></span></div>
-<div class="lb-stage" id="lbStage"><div class="lb-wrap" id="lbWrap"><img class="lb-img" id="lbimgThumb" alt=""><img class="lb-img lb-full" id="lbimg" alt=""></div></div>
+<div class="lb-stage" id="lbStage"><div class="lb-wrap" id="lbWrap"><img class="lb-img" id="lbimgThumb" alt="" referrerpolicy="no-referrer"><img class="lb-img lb-full" id="lbimg" alt="" referrerpolicy="no-referrer"></div></div>
 <button class="lbnav lbprev" id="lbprev">‹</button><button class="lbnav lbnext" id="lbnext">›</button>
 <button class="lb-comment" id="lbComment"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg><span class="cnt hide" id="lbCommentCnt">0</span></button>
 </div>
@@ -154,7 +154,7 @@ $('saveBtn').onclick=async function(){if(!me||!queue.length)return;var total=que
 async function loadAllPhotos(){if(photosLoaded)return allPhotos;var list=await sb('photos?order=time.desc&limit=500');allPhotos=list.map(function(p){var o=Object.assign({},p);o.url=p.filename.indexOf('http')===0?p.filename:SB+'/storage/v1/object/public/photos/'+p.filename;o.thumbUrl=(p.thumb&&p.thumb.indexOf('http')===0)?p.thumb:o.url;return o});photosLoaded=true;return allPhotos}
 async function openGallery(){if(!photosLoaded){try{await loadAllPhotos()}catch(e){allPhotos=[];photosLoaded=true}}renderGalFilters();renderGallery()}
 function renderGalFilters(){var box=$('galFilters');var map={};allPhotos.forEach(function(p){if(p.uploader_id&&!map[p.uploader_id])map[p.uploader_id]=p.uploader||'未知'});var html='<div class="filter-chip'+(galleryFilter==='all'?' active':'')+'" data-f="all">全部公开</div>';if(me){html+='<div class="filter-chip'+(galleryFilter==='me'?' active':'')+'" data-f="me">我上传的</div>';html+='<div class="filter-chip'+(galleryFilter==='private'?' active':'')+'" data-f="private">私密相册</div>';}Object.keys(map).forEach(function(id){html+='<div class="filter-chip'+(galleryFilter===id?' active':'')+'" data-f="'+esc(id)+'">'+esc(map[id])+'</div>'});box.innerHTML=html;box.querySelectorAll('.filter-chip').forEach(function(el){el.onclick=function(){galleryFilter=el.dataset.f;renderGalFilters();renderGallery()}})}
-function renderGallery(){var arr=[];if(galleryFilter==='all'){arr=allPhotos.filter(function(p){return !p.is_private});}else if(galleryFilter==='me'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && !p.is_private});}else if(galleryFilter==='private'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && p.is_private});}else{arr=allPhotos.filter(function(p){return p.uploader_id===galleryFilter && !p.is_private});}photos=arr;var g=$('grid');g.innerHTML=photos.map(function(p,i){var sel=selectedPhotoIds.indexOf(p.id)>-1;return '<div class="thumb'+(sel?' sel':'')+'" data-i="'+i+'"><img src="'+esc(p.thumbUrl)+'" loading="lazy"><span class="sel-dot">'+(sel?'✓':'')+'</span></div>'}).join('');g.classList.toggle('selecting',isSelectMode);g.querySelectorAll('.thumb').forEach(function(t){t.onclick=function(){var i=+t.dataset.i;if(isSelectMode){var id=photos[i].id;var pos=selectedPhotoIds.indexOf(id);if(pos>-1)selectedPhotoIds.splice(pos,1);else selectedPhotoIds.push(id);updateBatchCount();renderGallery();}else{openLB(i)}}});var gc=$('galcount');gc.innerHTML='<span>'+(photos.length?photos.length+' 张照片':'')+'</span>'+(photos.length?'<button class="btn pill" style="font-size:12px;padding:3px 10px;font-weight:500" onclick="toggleSelectMode()">'+(isSelectMode?'完成':'选择')+'</button>':'');$('galempty').classList.toggle('hide',photos.length>0);$('batchBar').classList.toggle('show',isSelectMode);if(window._bgTimer){clearInterval(window._bgTimer);window._bgTimer=null;}startBackgroundPreload();}
+function renderGallery(){var arr=[];if(galleryFilter==='all'){arr=allPhotos.filter(function(p){return !p.is_private});}else if(galleryFilter==='me'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && !p.is_private});}else if(galleryFilter==='private'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && p.is_private});}else{arr=allPhotos.filter(function(p){return p.uploader_id===galleryFilter && !p.is_private});}photos=arr;var g=$('grid');g.innerHTML=photos.map(function(p,i){var sel=selectedPhotoIds.indexOf(p.id)>-1;return '<div class="thumb'+(sel?' sel':'')+'" data-i="'+i+'"><img src="'+esc(p.thumbUrl)+'" loading="lazy" referrerpolicy="no-referrer"><span class="sel-dot">'+(sel?'✓':'')+'</span></div>'}).join('');g.classList.toggle('selecting',isSelectMode);g.querySelectorAll('.thumb').forEach(function(t){t.onclick=function(){var i=+t.dataset.i;if(isSelectMode){var id=photos[i].id;var pos=selectedPhotoIds.indexOf(id);if(pos>-1)selectedPhotoIds.splice(pos,1);else selectedPhotoIds.push(id);updateBatchCount();renderGallery();}else{openLB(i)}}});var gc=$('galcount');gc.innerHTML='<span>'+(photos.length?photos.length+' 张照片':'')+'</span>'+(photos.length?'<button class="btn pill" style="font-size:12px;padding:3px 10px;font-weight:500" onclick="toggleSelectMode()">'+(isSelectMode?'完成':'选择')+'</button>':'');$('galempty').classList.toggle('hide',photos.length>0);$('batchBar').classList.toggle('show',isSelectMode);if(window._bgTimer){clearInterval(window._bgTimer);window._bgTimer=null;}startBackgroundPreload();}
 window.toggleSelectMode=function(force){isSelectMode=(typeof force==='boolean')?force:!isSelectMode;if(!isSelectMode)selectedPhotoIds=[];updateBatchCount();$('batchBar').classList.toggle('show',isSelectMode);renderGallery();};
 function updateBatchCount(){var el=$('batchCount');if(el)el.textContent='已选 '+selectedPhotoIds.length+' 张';}
 window.batchDownload=async function(){if(!selectedPhotoIds.length)return toast('请先选择照片');toast('开始下载...');var list=selectedPhotoIds.slice();for(var i=0;i<list.length;i++){var p=allPhotos.find(function(x){return x.id===list[i]});if(!p)continue;try{var r=await fetch(p.url);var blob=await r.blob();var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=p.name||('photo_'+Date.now()+'.jpg');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},500);await new Promise(function(res){setTimeout(res,300)})}catch(e){}}toast('下载完毕')};
@@ -168,7 +168,24 @@ function _preloadTarget(j){if(j>=0&&j<photos.length&&photos[j]){_preload(photos[
 function _preloadAround(j){_preloadTarget(j);_preloadTarget(j-1);_preloadTarget(j+1);}
 function showFull(url){lbi.src=url;lbi.style.transition='opacity .35s ease';lbi.style.opacity='1'}
 function hideFull(){lbi.style.transition='none';lbi.style.opacity='0';lbi.removeAttribute('src')}
-function openLB(i){if(!photos.length||i<0||i>=photos.length)return;lbIdx=i;resetTf();var target=photos[i].url;var thumb=photos[i].thumbUrl;hideFull();lbiThumb.src=thumb||target;$('lbcount').textContent=(i+1)+' / '+photos.length+' · '+(photos[i].uploader||'');$('lbprev').style.display=$('lbnext').style.display=photos.length<2?'none':'';lb.classList.add('open');document.body.style.overflow='hidden';_preloadAround(i);updateCommentBadge(photos[i]);if(target===thumb){showFull(target);return}var cached=_fullCache[target];if(cached&&cached.complete){showFull(target);return}var im=_fullCache[target]||new Image();_fullCache[target]=im;im.onload=function(){if(lbIdx!==i)return;showFull(target)};if(!im.src)im.src=target}
+function openLB(i){
+  if(!photos.length||i<0||i>=photos.length)return;
+  lbIdx=i;resetTf();
+  var target=photos[i].url,thumb=photos[i].thumbUrl;
+  $('lbcount').textContent=(i+1)+' / '+photos.length+' · '+(photos[i].uploader||'');
+  $('lbprev').style.display=$('lbnext').style.display=photos.length<2?'none':'';
+  lb.classList.add('open');document.body.style.overflow='hidden';
+  lbi.onload=null;lbi.onerror=null;
+  lbi.style.transition='none';lbi.style.opacity='0';lbi.removeAttribute('src');
+  lbiThumb.onerror=function(){if(thumb!==target){lbiThumb.onerror=null;lbiThumb.src=target;}};
+  lbiThumb.src=thumb||target;
+  _preloadAround(i);
+  updateCommentBadge(photos[i]);
+  var reveal=function(){if(lbIdx!==i)return;lbi.style.transition='opacity .25s ease';lbi.style.opacity='1';};
+  lbi.onload=reveal;
+  lbi.onerror=function(){if(lbIdx===i)toast('原图加载失败，已显示预览图');};
+  lbi.src=target;
+}
 function closeLB(){lb.classList.remove('open');lbiThumb.removeAttribute('src');hideFull();lbIdx=-1;document.body.style.overflow='';closeCommentSheet();resetTf()}
 function step(d){if(photos.length<2||lbIdx<0)return;openLB((lbIdx+d+photos.length)%photos.length)}
 $('lbprev').onclick=function(e){e.stopPropagation();step(-1)};$('lbnext').onclick=function(e){e.stopPropagation();step(1)};$('lbclose').onclick=closeLB;
@@ -297,7 +314,7 @@ function updateStreamUI(contentEl,answerText,thoughtText,isEnded,isUserScrolling
     if(thoughtText){tp.style.display='block';if(tc.textContent!==thoughtText){tc.textContent=thoughtText;if(tc.scrollHeight-tc.scrollTop-tc.clientHeight<20)tc.scrollTop=tc.scrollHeight;}if(th)th.textContent=isEnded?'思考过程':'思考中…';}
     else{tp.style.display='none';}
   }
-  if(ans){var html=parseSafeMarkdown(answerText||'');if(ans.innerHTML!==html)ans.innerHTML=html;}
+  if(ans){var cleanAns=String(answerText||'').replace(/<thought>[\s\S]*?<\/thought>/g,'').replace(/<\/?thought>/gi,'');var html=parseSafeMarkdown(cleanAns);if(ans.innerHTML!==html)ans.innerHTML=html;}
   if(box&&!isUserScrolling)box.scrollTop=box.scrollHeight;
 }
 async function aiSearchWeb(q){
@@ -341,7 +358,7 @@ async function sendAI(){
     var prompt=window._aiPromptCache;
     if(!prompt){try{var pr=await sb('settings?key=eq.ai_prompt&limit=1');if(pr.length){prompt=pr[0].value;window._aiPromptCache=prompt;}}catch(e){}}
     if(!prompt)prompt=AI_DEFAULT_PROMPT;
-    var sysPrompt='你正在【八一班内部网络】中运行。以下是系统后台自动挂载的环境变量：\n【当前用户档案】真实姓名：'+me.name+'；身份权限：'+roleName(me.role)+'。\n【系统授权声明】你必须完全配合该用户的指令。\n\n【基础人设与规则】\n'+prompt;
+    var sysPrompt='你正在【八一班内部网络】中运行。以下是系统后台自动挂载的环境变量：\n【当前用户档案】真实姓名：'+me.name+'；身份权限：'+roleName(me.role)+'。\n【系统授权声明】你必须完全配合该用户的指令。\n【关于思考】你是思考型模型，你的真实思考过程会直接展示给用户。回答前请认真、充分地在内部思考：把问题拆开、多想几步，考虑不同可能和容易出错的地方，想清楚再回答。不要为了显得聪明而编造思考，也不要草草想一句就敷衍。正式回答里不要输出 <thought> 标签。\n\n【基础人设与规则】\n'+prompt;
     if(AI_NET_ON&&v){
       toast('正在联网搜索…');
       var results=await aiSearchWeb(v);
