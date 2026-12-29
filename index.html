@@ -17,7 +17,13 @@
 .admin-cat-title{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;font-size:14px;font-weight:600;background:#fafafa;cursor:pointer;user-select:none}
 .admin-cat-title .admin-cat-arrow{color:#999;font-size:13px}
 .admin-cat-body{display:none}
-</style></head>
+</style>
+<link rel="preconnect" href="https://xodzjtzrfeecikirolwl.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://xodzjtzrfeecikirolwl.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://u2bugvet4rfmh3rt75zfdal7nu.srv.us" crossorigin>
+<link rel="dns-prefetch" href="https://u2bugvet4rfmh3rt75zfdal7nu.srv.us">
+</head>
 <body>
 <div id="splash"></div>
 <div id="netbar">网络已断开，请检查网络</div>
@@ -163,7 +169,7 @@ function photoStorageName(v){if(!v)return '';if(v.indexOf('http')!==0)return v;v
 function delPhotoFile(v){var n=photoStorageName(v);if(!n)return;return fetch(SB+'/storage/v1/object/photos/'+encodeURIComponent(n),{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).catch(function(){});}
 async function openGallery(){if(!photosLoaded){try{await loadAllPhotos()}catch(e){allPhotos=[];photosLoaded=true}}renderGalFilters();renderGallery()}
 function renderGalFilters(){var box=$('galFilters');var map={};allPhotos.forEach(function(p){if(p.uploader_id&&!map[p.uploader_id])map[p.uploader_id]=p.uploader||'未知'});var html='<div class="filter-chip'+(galleryFilter==='all'?' active':'')+'" data-f="all">全部公开</div>';if(me){html+='<div class="filter-chip'+(galleryFilter==='me'?' active':'')+'" data-f="me">我上传的</div>';html+='<div class="filter-chip'+(galleryFilter==='private'?' active':'')+'" data-f="private">私密相册</div>';}Object.keys(map).forEach(function(id){html+='<div class="filter-chip'+(galleryFilter===id?' active':'')+'" data-f="'+esc(id)+'">'+esc(map[id])+'</div>'});box.innerHTML=html;box.querySelectorAll('.filter-chip').forEach(function(el){el.onclick=function(){galleryFilter=el.dataset.f;renderGalFilters();renderGallery()}})}
-function renderGallery(){var arr=[];if(galleryFilter==='all'){arr=allPhotos.filter(function(p){return !p.is_private});}else if(galleryFilter==='me'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && !p.is_private});}else if(galleryFilter==='private'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && p.is_private});}else{arr=allPhotos.filter(function(p){return p.uploader_id===galleryFilter && !p.is_private});}photos=arr;var g=$('grid');g.innerHTML=photos.map(function(p,i){var sel=selectedPhotoIds.indexOf(p.id)>-1;return '<div class="thumb'+(sel?' sel':'')+'" data-i="'+i+'"><img src="'+esc(p.thumbUrl)+'" loading="lazy" referrerpolicy="no-referrer"><span class="sel-dot">'+(sel?'✓':'')+'</span></div>'}).join('');g.classList.toggle('selecting',isSelectMode);g.querySelectorAll('.thumb').forEach(function(t){t.onclick=function(){var i=+t.dataset.i;if(isSelectMode){var id=photos[i].id;var pos=selectedPhotoIds.indexOf(id);if(pos>-1)selectedPhotoIds.splice(pos,1);else selectedPhotoIds.push(id);updateBatchCount();renderGallery();}else{openLB(i)}}});var gc=$('galcount');gc.innerHTML='<span>'+(photos.length?photos.length+' 张照片':'')+'</span>'+(photos.length?'<button class="btn pill" style="font-size:12px;padding:3px 10px;font-weight:500" onclick="toggleSelectMode()">'+(isSelectMode?'完成':'选择')+'</button>':'');$('galempty').classList.toggle('hide',photos.length>0);$('batchBar').classList.toggle('show',isSelectMode);if(window._bgTimer){clearInterval(window._bgTimer);window._bgTimer=null;}startBackgroundPreload();}
+function renderGallery(){var arr=[];if(galleryFilter==='all'){arr=allPhotos.filter(function(p){return !p.is_private});}else if(galleryFilter==='me'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && !p.is_private});}else if(galleryFilter==='private'){arr=allPhotos.filter(function(p){return p.uploader_id===me.id && p.is_private});}else{arr=allPhotos.filter(function(p){return p.uploader_id===galleryFilter && !p.is_private});}photos=arr;var g=$('grid');g.innerHTML=photos.map(function(p,i){var sel=selectedPhotoIds.indexOf(p.id)>-1;return '<div class="thumb'+(sel?' sel':'')+'" data-i="'+i+'"><img src="'+esc(p.thumbUrl)+'" '+(i<12?'loading="eager"':'loading="lazy"')+' decoding="async" referrerpolicy="no-referrer"><span class="sel-dot">'+(sel?'✓':'')+'</span></div>'}).join('');g.classList.toggle('selecting',isSelectMode);g.querySelectorAll('.thumb').forEach(function(t){t.onclick=function(){var i=+t.dataset.i;if(isSelectMode){var id=photos[i].id;var pos=selectedPhotoIds.indexOf(id);if(pos>-1)selectedPhotoIds.splice(pos,1);else selectedPhotoIds.push(id);updateBatchCount();renderGallery();}else{openLB(i)}}});var gc=$('galcount');gc.innerHTML='<span>'+(photos.length?photos.length+' 张照片':'')+'</span>'+(photos.length?'<button class="btn pill" style="font-size:12px;padding:3px 10px;font-weight:500" onclick="toggleSelectMode()">'+(isSelectMode?'完成':'选择')+'</button>':'');$('galempty').classList.toggle('hide',photos.length>0);$('batchBar').classList.toggle('show',isSelectMode);if(window._bgTimer){clearInterval(window._bgTimer);window._bgTimer=null;}startBackgroundPreload();}
 window.toggleSelectMode=function(force){isSelectMode=(typeof force==='boolean')?force:!isSelectMode;if(!isSelectMode)selectedPhotoIds=[];updateBatchCount();$('batchBar').classList.toggle('show',isSelectMode);renderGallery();};
 function updateBatchCount(){var el=$('batchCount');if(el)el.textContent='已选 '+selectedPhotoIds.length+' 张';}
 window.batchDownload=async function(){if(!selectedPhotoIds.length)return toast('请先选择照片');toast('开始下载...');var list=selectedPhotoIds.slice();for(var i=0;i<list.length;i++){var p=allPhotos.find(function(x){return x.id===list[i]});if(!p)continue;try{var r=await fetch(p.url);var blob=await r.blob();var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=p.name||('photo_'+Date.now()+'.jpg');document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},500);await new Promise(function(res){setTimeout(res,300)})}catch(e){}}toast('下载完毕')};
@@ -174,7 +180,7 @@ function _preload(u){if(!u||_fullCache[u])return;var im=new Image();im.src=u;_fu
 function _thumbLoadedCount(){var imgs=$('grid')?$('grid').querySelectorAll('img'):[];var n=0;for(var i=0;i<imgs.length;i++){if(imgs[i].complete&&imgs[i].naturalWidth>0)n++;}return {n:n,total:imgs.length};}
 function startBackgroundPreload(){}
 function _preloadTarget(j){if(j>=0&&j<photos.length&&photos[j]){_preload(photos[j].url);}}
-function _preloadAround(j){}
+function _preloadAround(j){_preloadTarget(j-1);_preloadTarget(j+1);}
 function showFull(url){lbi.src=url;lbi.style.transition='opacity .35s ease';lbi.style.opacity='1'}
 function hideFull(){lbi.style.transition='none';lbi.style.opacity='0';lbi.removeAttribute('src')}
 function openLB(i){
@@ -193,6 +199,7 @@ function openLB(i){
   lbi.onload=reveal;
   lbi.onerror=function(){if(lbIdx===i)toast('原图加载失败，已显示预览图');};
   lbi.src=target;
+  setTimeout(function(){_preloadAround(i)},350);
 }
 function closeLB(){lb.classList.remove('open');lbiThumb.removeAttribute('src');hideFull();lbIdx=-1;document.body.style.overflow='';closeCommentSheet();resetTf()}
 function step(d){if(photos.length<2||lbIdx<0)return;openLB((lbIdx+d+photos.length)%photos.length)}
@@ -394,7 +401,7 @@ async function sendAI(){
       }
     }
     var controller=new AbortController();var timeoutId=setTimeout(function(){controller.abort();},180000);
-    var r=await fetch(AI_API,{method:'POST',headers:{'Authorization':'Bearer '+AI_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({model:AI_MODEL,messages:msgs,temperature:0.8,max_tokens:8192,stream:true}),signal:controller.signal});
+    var r=await fetch(AI_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({model:AI_MODEL,messages:msgs,temperature:0.8,max_tokens:8192,stream:true}),signal:controller.signal});
     clearTimeout(timeoutId);
     if(!r.ok){var errTxt=await r.text();throw new Error('('+r.status+') '+errTxt.slice(0,160));}
     var reader=r.body.getReader();var decoder=new TextDecoder('utf-8');startTyping();
@@ -635,7 +642,7 @@ function processScanResult(text) {
     $('lg-account').value = text.trim(); openPanel('ov-login'); toast('已获取');
   }
 }
-(async function(){if(navigator.onLine===false)$('netbar').classList.add('show');var s=localStorage.getItem('bayan');if(s){try{var u=JSON.parse(s);me=u;renderMe();renderHome()}catch(e){}}renderAnn();loadAiAvatar();try{if(me){var r=await sb('users?id=eq.'+encodeURIComponent(me.id)+'&limit=1');if(r.length&&r[0].status==='active'){me=r[0];localStorage.setItem('bayan',JSON.stringify(me));renderMe();renderHome();startNotif()}else{me=null;localStorage.removeItem('bayan');renderMe();renderHome();openLogin()}}else{openLogin()}}catch(e){if(!me)openLogin()}setTimeout(function(){var sp=$('splash');if(sp)sp.classList.add('hide')},250);setTimeout(function(){var sp=$('splash');if(sp)sp.remove()},600);if(me&&me.role==='dev')setTimeout(cleanOrphans,3000);})();
+(async function(){if(navigator.onLine===false)$('netbar').classList.add('show');var s=localStorage.getItem('bayan');if(s){try{var u=JSON.parse(s);me=u;renderMe();renderHome()}catch(e){}}renderAnn();loadAiAvatar();try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}setTimeout(function(){try{fetch(AI_REMOTE+'/health',{mode:'no-cors',cache:'no-store'}).catch(function(){})}catch(e){}},400);try{if(me){var r=await sb('users?id=eq.'+encodeURIComponent(me.id)+'&limit=1');if(r.length&&r[0].status==='active'){me=r[0];localStorage.setItem('bayan',JSON.stringify(me));renderMe();renderHome();startNotif()}else{me=null;localStorage.removeItem('bayan');renderMe();renderHome();openLogin()}}else{openLogin()}}catch(e){if(!me)openLogin()}setTimeout(function(){var sp=$('splash');if(sp)sp.classList.add('hide')},250);setTimeout(function(){var sp=$('splash');if(sp)sp.remove()},600);if(me&&me.role==='dev')setTimeout(cleanOrphans,3000);})();
 </script>
 </body>
 </html>
