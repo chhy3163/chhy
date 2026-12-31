@@ -1,7 +1,7 @@
 // 八一班加速：缓存页面、脚本和公开照片
 // - 页面/脚本：先用缓存秒开，同时后台更新（stale-while-revalidate）
 // - 照片：Cache First，第二次起不再走网络
-const PAGE_CACHE = 'bayan-page-v1';
+const PAGE_CACHE = 'bayan-page-v2';
 const PHOTO_CACHE = 'bayan-photo-v1';
 
 self.addEventListener('install', event => {
